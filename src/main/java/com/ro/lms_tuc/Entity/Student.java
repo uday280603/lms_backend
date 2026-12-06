@@ -30,7 +30,6 @@ public class Student {
     private String studentPhone;
     private String studentAddress;
     private String[] studentSkill;
-
     @Column(length = 2048)
     private String studentImage;
     private boolean studentIsActive;
