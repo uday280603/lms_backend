@@ -1,6 +1,5 @@
 
 package com.ro.lms_tuc.ServiceImpl;
-
 import com.ro.lms_tuc.Dto.StudentReqDto;
 import com.ro.lms_tuc.Dto.StudentResDto;
 import com.ro.lms_tuc.Dto.StudentUpdateReqDto;
@@ -13,7 +12,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service
@@ -22,7 +20,7 @@ public class StudentServiceImpl implements StudentService {
     @Autowired
     private StudentRepository studentRepository;
 
-    // Create Student
+
     @Override
     public StudentResDto createStudentAccount(StudentReqDto student) {
 
@@ -47,7 +45,7 @@ public class StudentServiceImpl implements StudentService {
         return convertToDto(savedStudent);
     }
 
-    // Get All Students - Latest First
+
     @Override
     public List<StudentResDto> getAllStudents() {
 
@@ -59,8 +57,6 @@ public class StudentServiceImpl implements StudentService {
                 .map(this::convertToDto)
                 .toList();
     }
-
-    // Get Student By ID
     @Override
     public StudentResDto getStudentById(Long studentId) {
 
@@ -72,7 +68,6 @@ public class StudentServiceImpl implements StudentService {
         return convertToDto(getStudent);
     }
 
-    // Update Student
     @Override
     public StudentResDto updatedStudent(
             Long studentId,
@@ -95,15 +90,11 @@ public class StudentServiceImpl implements StudentService {
         existingStudent.setStudentSkill(student.getStudentSkill());
         existingStudent.setStudentImage(student.getStudentImage());
         existingStudent.setStudentIsActive(student.isStudentIsActive());
-
-        // Password is intentionally not updated here.
-
         Student updatedStudent = studentRepository.save(existingStudent);
 
         return convertToDto(updatedStudent);
     }
 
-    // Delete Student
     @Override
     public void deleteStudent(Long studentId) {
 
@@ -115,7 +106,6 @@ public class StudentServiceImpl implements StudentService {
         studentRepository.delete(student);
     }
 
-    // Pagination - Latest Student First
     @Override
     public Page<StudentResDto> getAllStudentsWithPagination(
             int pageNumber,
@@ -132,7 +122,6 @@ public class StudentServiceImpl implements StudentService {
         return students.map(this::convertToDto);
     }
 
-    // Alternative Pagination Method
     @Override
     public Page<StudentResDto> getStudentsByPagination(int page, int size) {
 
@@ -147,7 +136,6 @@ public class StudentServiceImpl implements StudentService {
         return students.map(this::convertToDto);
     }
 
-    // Convert Entity to Response DTO
     private StudentResDto convertToDto(Student student) {
 
         StudentResDto dto = new StudentResDto();
@@ -167,5 +155,40 @@ public class StudentServiceImpl implements StudentService {
         dto.setStudentIsActive(student.isStudentIsActive());
 
         return dto;
+    }
+
+    @Override
+    public List<StudentResDto> searchStudents(String field, String value) {
+        List<Student> students;
+        switch (field.toLowerCase()) {
+            case "name":
+                students = studentRepository
+                        .findByStudentNameContainingIgnoreCase(value);
+                break;
+
+            case "email":
+                students = studentRepository
+                        .findByStudentEmailContainingIgnoreCase(value);
+                break;
+
+            case "class":
+                try {
+                    Integer studentClass = Integer.parseInt(value);
+                    students = studentRepository.findByStudentClass(studentClass);
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(
+                            "Class must be a valid number"
+                    );
+                }
+                break;
+
+            default:
+                throw new IllegalArgumentException(
+                        "Invalid search field. Use Name, Email, or Class"
+                );
+        }
+        return students.stream()
+                .map(this::convertToDto)
+                .toList();
     }
 }

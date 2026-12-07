@@ -112,4 +112,20 @@ public class StudentController {
                 new ApiResponse<>("Students fetched successfully", students, true)
         );
     }
+
+    // Search Student by Name, Email, or Class
+    @GetMapping("/search")
+    public ApiResponse<List<StudentResDto>> searchStudents(
+            @RequestParam String field,
+            @RequestParam String value) {
+
+        List<StudentResDto> students =
+                studentService.searchStudents(field, value);
+
+        return new ApiResponse<>(
+                "Students found successfully",
+                students,
+                true
+        );
+    }
 }

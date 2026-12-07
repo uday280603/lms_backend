@@ -32,4 +32,5 @@ public interface StudentService {
             int page,
             int size
     );
+    List<StudentResDto> searchStudents(String field, String value);
 }
